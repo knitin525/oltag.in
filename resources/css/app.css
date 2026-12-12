@@ -1,0 +1,409 @@
+@import 'tailwindcss';
+
+@plugin 'tailwindcss-animate';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'Outfit', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar-background);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--oltag-border);
+    }
+}
+
+/*
+ * OLTAG DIGITAL BRAND TOKENS
+ * Extracted from Images/Oltag.in-01.png (#3BC1C6 logo teal-green, #FFFFFF white),
+ * Images/Oltag.in-03-dark.png (#272827 charcoal), index.html (#0B1F3A dark navy),
+ * and main.css (#39A949 / #16A34A brand green).
+ */
+:root {
+    /* Oltag Brand Tokens — Derived directly from Oltag Logo (#3BC1C6, #272827, #FFFFFF) & #0B1F3A Navy */
+    --oltag-primary: #0d9488; /* Accessible teal-green matching #3BC1C6 logo for white-text buttons */
+    --oltag-primary-bright: #3bc1c6; /* Exact hex extracted from Oltag logo */
+    --oltag-primary-hover: #0f766e;
+    --oltag-on-primary: #ffffff;
+    --oltag-logo-teal: #3bc1c6; /* Exact hex extracted from Oltag.in-01.png */
+    --oltag-navy: #0b1f3a; /* Hero & contrast surfaces from index.html */
+    --oltag-navy-deep: #070d1b;
+    --oltag-charcoal: #272827; /* Exact hex from Oltag.in-03-dark.png */
+
+    /* Surfaces & Text */
+    --oltag-bg: #f8fafc;
+    --oltag-surface: #ffffff;
+    --oltag-border: #e2e8f0;
+    --oltag-text: #0f172a;
+    --oltag-muted: #475569;
+
+    /* Semantic States */
+    --oltag-success: #0d9488;
+    --oltag-success-bg: #ccfbf1;
+    --oltag-warning: #b45309;
+    --oltag-warning-bg: #fef3c7;
+    --oltag-error: #b91c1c;
+    --oltag-error-bg: #fee2e2;
+    --oltag-info: #0369a1;
+    --oltag-info-bg: #e0f2fe;
+
+    /* Shadcn/Radix Theme Mapping */
+    --background: #f8fafc;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: #0d9488;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f5f9;
+    --secondary-foreground: #0f172a;
+    --muted: #f1f5f9;
+    --muted-foreground: #475569;
+    --accent: #f0fdfa;
+    --accent-foreground: #115e59;
+    --destructive: #b91c1c;
+    --destructive-foreground: #ffffff;
+    --border: #e2e8f0;
+    --input: #cbd5e1;
+    --ring: #0d9488;
+    --chart-1: #15803d;
+    --chart-2: #3bc1c6;
+    --chart-3: #0b1f3a;
+    --chart-4: #d97706;
+    --chart-5: #64748b;
+    --radius: 0.625rem;
+
+    /* Sidebar */
+    --sidebar-background: #0b1f3a;
+    --sidebar-foreground: #e2e8f0;
+    --sidebar-primary: #39a949;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #142d52;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+    --sidebar-ring: #3bc1c6;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--oltag-bg);
+        color: var(--oltag-text);
+        font-family: var(--font-sans);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--oltag-logo-teal);
+        outline-offset: 2px;
+    }
+}
+
+@keyframes oltag-twinkle {
+    0%,
+    100% {
+        opacity: 0.2;
+        transform: translate3d(0, 0, 0) scale(0.8);
+    }
+    50% {
+        opacity: 0.95;
+        transform: translate3d(4px, -6px, 0) scale(1.25);
+    }
+}
+
+.oltag-star {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    animation: oltag-twinkle var(--dur, 6s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes oltag-shooting-streak {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(24deg) scaleX(0.4);
+    }
+    6% {
+        opacity: 0.9;
+        transform: translate3d(60px, 28px, 0) rotate(24deg) scaleX(1);
+    }
+    28% {
+        opacity: 0;
+        transform: translate3d(340px, 155px, 0) rotate(24deg) scaleX(0.8);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(340px, 155px, 0) rotate(24deg) scaleX(0.8);
+    }
+}
+
+.oltag-shooting-star {
+    position: absolute;
+    height: 1.5px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(186, 230, 253, 0.65) 60%, #ffffff 100%);
+    filter: drop-shadow(0 0 6px rgba(186, 230, 253, 0.85));
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: oltag-shooting-streak var(--shoot-dur, 14s) ease-out infinite;
+    animation-delay: var(--shoot-delay, 0s);
+}
+
+@keyframes oltag-planet-drift {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(var(--planet-x, 10px), var(--planet-y, -16px), 0) rotate(var(--planet-rot, 2.2deg));
+    }
+}
+
+.oltag-planet {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+    animation: oltag-planet-drift var(--planet-dur, 14s) ease-in-out infinite;
+    animation-delay: var(--planet-delay, 0s);
+}
+
+@keyframes oltag-planet-spin {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.oltag-planet-surface {
+    position: absolute;
+    inset: 0;
+    width: 200%;
+    height: 100%;
+    will-change: transform;
+    animation: oltag-planet-spin var(--spin-dur, 26s) linear infinite;
+}
+
+@keyframes oltag-moon-orbit {
+    0% {
+        transform: translate3d(calc(var(--orbit-rx, 72px) * 1), 0, 0) scale(0.82);
+        z-index: 5;
+        opacity: 0.72;
+    }
+    25% {
+        transform: translate3d(0, calc(var(--orbit-ry, 18px) * 1), 0) scale(1.1);
+        z-index: 25;
+        opacity: 1;
+    }
+    50% {
+        transform: translate3d(calc(var(--orbit-rx, 72px) * -1), 0, 0) scale(0.85);
+        z-index: 25;
+        opacity: 0.82;
+    }
+    75% {
+        transform: translate3d(0, calc(var(--orbit-ry, 18px) * -1), 0) scale(0.66);
+        z-index: 5;
+        opacity: 0.45;
+    }
+    100% {
+        transform: translate3d(calc(var(--orbit-rx, 72px) * 1), 0, 0) scale(0.82);
+        z-index: 5;
+        opacity: 0.72;
+    }
+}
+
+.oltag-moon-orbit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: oltag-moon-orbit var(--orbit-dur, 11s) linear infinite;
+    animation-delay: var(--orbit-delay, 0s);
+}
+
+@keyframes oltag-nebula-drift {
+    0%,
+    100% {
+        opacity: 0.42;
+        transform: translate3d(0, 0, 0) rotate(-12deg) scale(1);
+    }
+    50% {
+        opacity: 0.62;
+        transform: translate3d(18px, -10px, 0) rotate(-10.5deg) scale(1.04);
+    }
+}
+
+.oltag-nebula-drift {
+    will-change: transform, opacity;
+    animation: oltag-nebula-drift 22s ease-in-out infinite;
+}
+
+@keyframes oltag-hero-float {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(0, -11px, 0) scale(1.015);
+    }
+}
+
+.oltag-hero-float {
+    will-change: transform;
+    animation: oltag-hero-float 6.5s ease-in-out infinite;
+}
+
+@keyframes oltag-hero-aura-pulse {
+    0%,
+    100% {
+        opacity: 0.45;
+        transform: scale(0.96);
+    }
+    50% {
+        opacity: 0.75;
+        transform: scale(1.05);
+    }
+}
+
+.oltag-hero-aura {
+    will-change: transform, opacity;
+    animation: oltag-hero-aura-pulse 7s ease-in-out infinite;
+}
+
+/* Marquee below Hero Banner (Oltag Logo Colors) */
+#oltag-marq {
+    background: #ffffff;
+    border-bottom: 1px solid rgba(59, 193, 198, 0.22);
+    padding: 18px 0;
+    overflow: hidden;
+    position: relative;
+}
+#oltag-marq::before,
+#oltag-marq::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 110px;
+    z-index: 2;
+    pointer-events: none;
+}
+#oltag-marq::before {
+    left: 0;
+    background: linear-gradient(90deg, #ffffff, transparent);
+}
+#oltag-marq::after {
+    right: 0;
+    background: linear-gradient(-90deg, #ffffff, transparent);
+}
+#oltag-marq .oltag-marq-track {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    animation: oltag-marq-mv 38s linear infinite;
+}
+#oltag-marq:hover .oltag-marq-track {
+    animation-play-state: paused;
+}
+@keyframes oltag-marq-mv {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+#oltag-marq .oltag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
+    border-radius: 50px;
+    padding: 9px 18px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0b1f3a;
+    white-space: nowrap;
+}
+#oltag-marq .oltag-chip i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #39a949, #3bc1c6);
+    font-style: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
