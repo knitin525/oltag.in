@@ -27,4 +27,10 @@ return [
         'key_secret' => env('RAZORPAY_KEY_SECRET'),
         'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
     ],
+
+    'app_oltagdigital' => [
+        'url' => env('APP_OLTAG_URL', 'https://app.oltagdigital.in'),
+        'api_key' => env('APP_OLTAG_API_KEY'),
+        'default_product_id' => env('APP_OLTAG_DEFAULT_PRODUCT_ID'),
+    ],
 ];

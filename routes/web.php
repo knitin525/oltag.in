@@ -55,7 +55,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Checkout & Customer Dashboard
-Route::middleware(['auth', 'verified', 'two_factor'])->group(function () {
+Route::middleware(['auth', 'two_factor'])->group(function () {
     Route::get('/checkout/plan/{slug}', [CheckoutController::class, 'showPlan'])->name('checkout.plan');
     Route::get('/checkout/asset/{slug}', [CheckoutController::class, 'showAsset'])->name('checkout.asset');
     Route::post('/checkout/preview', [CheckoutController::class, 'previewPrice'])->name('checkout.preview');
@@ -72,6 +72,7 @@ Route::middleware(['auth', 'verified', 'two_factor'])->group(function () {
             ->name('dashboard.tools.launch');
         Route::get('/subscriptions', [DashboardController::class, 'subscriptions'])->name('dashboard.subscriptions');
         Route::post('/subscriptions/{subscription}/cancel', [DashboardController::class, 'cancelSubscription'])->name('dashboard.subscriptions.cancel');
+        Route::post('/portal/sync', [DashboardController::class, 'syncPortalSubscription'])->name('dashboard.portal.sync');
         Route::get('/orders', [DashboardController::class, 'orders'])->name('dashboard.orders');
         Route::get('/orders/{order}', [DashboardController::class, 'orderShow'])->name('dashboard.orders.show');
         Route::get('/orders/{order}/invoice', [DashboardController::class, 'invoice'])->name('dashboard.orders.invoice');
@@ -91,7 +92,7 @@ Route::middleware(['auth', 'verified', 'two_factor'])->group(function () {
 // Admin & Support Console
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'verified', 'two_factor', 'staff:admin,support'])
+    ->middleware(['auth', 'two_factor', 'staff:admin,support'])
     ->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('index');
         Route::get('/orders', [AdminController::class, 'orders'])->name('orders');

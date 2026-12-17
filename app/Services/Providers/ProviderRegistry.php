@@ -7,10 +7,11 @@ class ProviderRegistry
     /** @var array<string, ProviderAdapterInterface> */
     private array $adapters = [];
 
-    public function __construct()
+    public function __construct(AmemberPortalAdapter $amemberPortalAdapter)
     {
         $this->register(new LocalDemoAdapter());
         $this->register(new UnconfiguredAdapter());
+        $this->register($amemberPortalAdapter);
     }
 
     public function register(ProviderAdapterInterface $adapter): void

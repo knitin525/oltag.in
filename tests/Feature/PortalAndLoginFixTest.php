@@ -1,0 +1,176 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Entitlement;
+use App\Models\Plan;
+use App\Models\Setting;
+use App\Models\Subscription;
+use App\Models\Tool;
+use App\Models\User;
+use App\Services\Providers\AmemberPortalAdapter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class PortalAndLoginFixTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_registered_user_is_auto_verified_and_can_access_dashboard(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Nitin Test',
+            'email' => 'nitin.register@example.com',
+            'password' => 'Oltag@2026!Secure',
+            'password_confirmation' => 'Oltag@2026!Secure',
+        ]);
+
+        $response->assertRedirect(route('dashboard', absolute: false));
+
+        $user = User::where('email', 'nitin.register@example.com')->firstOrFail();
+        $this->assertTrue($user->hasVerifiedEmail());
+
+        $this->get('/dashboard')->assertOk();
+    }
+
+    public function test_unverified_user_logging_in_is_not_blocked_by_verify_email(): void
+    {
+        $user = User::factory()->unverified()->create([
+            'password' => bcrypt('Oltag@2026!Secure'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'Oltag@2026!Secure',
+        ]);
+
+        $response->assertRedirect(route('dashboard', absolute: false));
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+
+        $this->get('/dashboard')->assertOk();
+    }
+
+    public function test_dashboard_displays_active_subscription_from_app_oltagdigital_portal(): void
+    {
+        Setting::setValue('app_oltag_url', 'https://app.oltagdigital.in', false, 'portal');
+        Setting::setValue('app_oltag_api_key', 'test_amember_api_key_12345', true, 'secrets');
+
+        Http::fake([
+            'https://app.oltagdigital.in/api/check-access/by-email*' => Http::response([
+                'ok' => true,
+                'user_id' => 42,
+                'login' => 'nitin42',
+                'email' => 'portaluser@example.com',
+                'subscriptions' => [
+                    '7' => '2027-01-17',
+                ],
+                'resources' => ['https://app.oltagdigital.in/tools'],
+            ], 200),
+        ]);
+
+        $user = User::factory()->create(['email' => 'portaluser@example.com']);
+
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('dashboard/index')
+                ->where('portalIntegration.configured', true)
+                ->where('portalIntegration.has_active_subscription', true)
+                ->where('portalIntegration.portal_user_id', 42)
+                ->where('portalIntegration.portal_login', 'nitin42')
+                ->where('portalIntegration.portal_url', 'https://app.oltagdigital.in')
+                ->has('portalIntegration.subscriptions', 1)
+            );
+    }
+
+    public function test_sync_portal_activates_subscription_on_app_oltagdigital(): void
+    {
+        Setting::setValue('app_oltag_url', 'https://app.oltagdigital.in', false, 'portal');
+        Setting::setValue('app_oltag_api_key', 'test_amember_api_key_12345', true, 'secrets');
+        Setting::setValue('app_oltag_default_product_id', '9', false, 'portal');
+
+        Http::fake([
+            'https://app.oltagdigital.in/api/check-access/by-email*' => Http::response([
+                'ok' => false,
+                'code' => -1,
+                'msg' => 'Failure',
+            ], 200),
+            'https://app.oltagdigital.in/api/users*' => Http::sequence()
+                ->push([], 200)
+                ->push(['user_id' => 77], 200),
+            'https://app.oltagdigital.in/api/access' => Http::response([
+                'access_id' => 501,
+            ], 200),
+        ]);
+
+        $user = User::factory()->create(['email' => 'syncuser@example.com']);
+        $plan = Plan::create([
+            'name' => 'Pro Bundle',
+            'slug' => 'pro-bundle',
+            'type' => 'bundle',
+            'billing_duration_days' => 30,
+            'price_paise' => 49900,
+            'currency' => 'INR',
+            'is_published' => true,
+        ]);
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'status' => 'active',
+            'starts_at' => now(),
+            'expires_at' => now()->addDays(30),
+        ]);
+
+        $this->actingAs($user)
+            ->post('/dashboard/portal/sync')
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/api/access')
+            && $request['user_id'] == 77
+            && $request['product_id'] == 9
+        );
+    }
+
+    public function test_amember_portal_adapter_provisions_and_launches(): void
+    {
+        Setting::setValue('app_oltag_url', 'https://app.oltagdigital.in', false, 'portal');
+        Setting::setValue('app_oltag_api_key', 'test_amember_api_key_12345', true, 'secrets');
+        Setting::setValue('app_oltag_default_product_id', '5', false, 'portal');
+
+        Http::fake([
+            'https://app.oltagdigital.in/api/check-access/by-email*' => Http::response([
+                'ok' => true,
+                'user_id' => 88,
+                'login' => 'adapter88',
+                'subscriptions' => ['5' => '2027-01-17'],
+                'resources' => [],
+            ], 200),
+            'https://app.oltagdigital.in/api/access' => Http::response(['access_id' => 900], 200),
+        ]);
+
+        $user = User::factory()->create(['email' => 'adapter@example.com']);
+        $tool = new Tool([
+            'name' => 'Semrush Portal',
+            'slug' => 'semrush-portal',
+            'provider_key' => 'app_oltagdigital',
+            'availability_status' => 'available',
+        ]);
+        $entitlement = new Entitlement([
+            'starts_at' => now(),
+            'expires_at' => now()->addDays(30),
+        ]);
+
+        $adapter = app(AmemberPortalAdapter::class);
+        $prov = $adapter->provision($user, $tool, $entitlement);
+        $this->assertEquals('provisioned', $prov['status']);
+
+        $launch = $adapter->launch($user, $tool, $entitlement);
+        $this->assertTrue($launch['ok']);
+        $this->assertEquals('https://app.oltagdigital.in', $launch['launch_url']);
+    }
+}

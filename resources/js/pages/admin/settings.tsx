@@ -7,7 +7,11 @@ export default function AdminSettings({
     secretStatus,
 }: {
     publicSettings: Record<string, string>;
-    secretStatus: { razorpay_key_secret_configured: boolean; razorpay_webhook_secret_configured: boolean };
+    secretStatus: {
+        razorpay_key_secret_configured: boolean;
+        razorpay_webhook_secret_configured: boolean;
+        app_oltag_api_key_configured?: boolean;
+    };
 }) {
     const { data, setData, post, processing } = useForm({
         business_name: publicSettings.business_name || 'Oltag Digital',
@@ -17,6 +21,9 @@ export default function AdminSettings({
         razorpay_key_id: publicSettings.razorpay_key_id || '',
         razorpay_key_secret: '',
         razorpay_webhook_secret: '',
+        app_oltag_url: publicSettings.app_oltag_url || 'https://app.oltagdigital.in',
+        app_oltag_default_product_id: publicSettings.app_oltag_default_product_id || '',
+        app_oltag_api_key: '',
     });
 
     const submit = (e: React.FormEvent) => {
@@ -99,6 +106,36 @@ export default function AdminSettings({
                         }
                         value={data.razorpay_webhook_secret}
                         onChange={(e) => setData('razorpay_webhook_secret', e.target.value)}
+                        className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
+                    />
+                </div>
+
+                <div className="border-t border-[var(--oltag-border)] pt-4 space-y-3">
+                    <h3 className="text-sm font-bold">App Portal Integration (app.oltagdigital.in)</h3>
+                    <input
+                        type="url"
+                        placeholder="https://app.oltagdigital.in"
+                        value={data.app_oltag_url}
+                        onChange={(e) => setData('app_oltag_url', e.target.value)}
+                        className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
+                    />
+                    <input
+                        type="number"
+                        min={1}
+                        placeholder="Default aMember Product ID (e.g. 1)"
+                        value={data.app_oltag_default_product_id}
+                        onChange={(e) => setData('app_oltag_default_product_id', e.target.value)}
+                        className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
+                    />
+                    <input
+                        type="password"
+                        placeholder={
+                            secretStatus.app_oltag_api_key_configured
+                                ? 'aMember REST API Key (Configured — leave blank to keep)'
+                                : 'aMember REST API Key (from app.oltagdigital.in/admin-api)'
+                        }
+                        value={data.app_oltag_api_key}
+                        onChange={(e) => setData('app_oltag_api_key', e.target.value)}
                         className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
                     />
                 </div>

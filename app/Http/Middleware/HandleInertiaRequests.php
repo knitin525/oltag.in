@@ -48,6 +48,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'warning' => fn () => $request->session()->get('warning'),
+                'launch_url' => fn () => $request->session()->get('launch_url'),
             ],
             'siteSettings' => $siteSettings,
             'ziggy' => fn () => [

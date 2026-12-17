@@ -449,6 +449,7 @@ class AdminController extends Controller
             'secretStatus' => [
                 'razorpay_key_secret_configured' => ! empty(Setting::getValue('razorpay_key_secret')),
                 'razorpay_webhook_secret_configured' => ! empty(Setting::getValue('razorpay_webhook_secret')),
+                'app_oltag_api_key_configured' => ! empty(Setting::getValue('app_oltag_api_key')),
             ],
         ]);
     }
@@ -463,6 +464,9 @@ class AdminController extends Controller
             'razorpay_key_id' => ['nullable', 'string', 'max:120'],
             'razorpay_key_secret' => ['nullable', 'string', 'max:200'],
             'razorpay_webhook_secret' => ['nullable', 'string', 'max:200'],
+            'app_oltag_url' => ['nullable', 'url', 'max:200'],
+            'app_oltag_api_key' => ['nullable', 'string', 'max:200'],
+            'app_oltag_default_product_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
         Setting::setValue('business_name', $data['business_name'], false, 'brand');
@@ -478,6 +482,15 @@ class AdminController extends Controller
         }
         if (! empty($data['razorpay_webhook_secret'])) {
             Setting::setValue('razorpay_webhook_secret', $data['razorpay_webhook_secret'], true, 'secrets');
+        }
+        if (! empty($data['app_oltag_url'])) {
+            Setting::setValue('app_oltag_url', rtrim($data['app_oltag_url'], '/'), false, 'portal');
+        }
+        if (! empty($data['app_oltag_default_product_id'])) {
+            Setting::setValue('app_oltag_default_product_id', (string) $data['app_oltag_default_product_id'], false, 'portal');
+        }
+        if (! empty($data['app_oltag_api_key'])) {
+            Setting::setValue('app_oltag_api_key', $data['app_oltag_api_key'], true, 'secrets');
         }
 
         AuditLog::record($request->user()->id, 'admin.settings.updated');

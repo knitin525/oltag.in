@@ -19,13 +19,30 @@ interface SubItem {
     };
 }
 
+interface PortalIntegration {
+    configured: boolean;
+    connected: boolean;
+    portal_url: string;
+    has_active_subscription: boolean;
+    portal_user_id: number | null;
+    portal_login: string | null;
+    subscriptions: { product_id: number | string; expires_at: string }[];
+    error: string | null;
+}
+
 export default function DashboardSubscriptions({
     subscriptions,
+    portalIntegration,
 }: {
     subscriptions: { data: SubItem[] };
+    portalIntegration?: PortalIntegration;
 }) {
     const cancel = (id: number) => {
         router.post(`/dashboard/subscriptions/${id}/cancel`);
+    };
+
+    const syncPortal = () => {
+        router.post('/dashboard/portal/sync');
     };
 
     return (
@@ -87,6 +104,43 @@ export default function DashboardSubscriptions({
                     </div>
                 )}
             </div>
+
+            {portalIntegration && (
+                <div className="mt-6 rounded-2xl border border-[var(--oltag-border)] bg-[var(--oltag-surface)] p-6">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <h3 className="text-base font-bold">app.oltagdigital.in Subscriptions</h3>
+                                <StatusBadge status={portalIntegration.has_active_subscription ? 'active' : 'inactive'} />
+                            </div>
+                            <p className="mt-1 text-xs text-[var(--oltag-muted)]">
+                                {portalIntegration.has_active_subscription
+                                    ? `${portalIntegration.subscriptions.length} active portal subscription(s)`
+                                    : 'Sync your active plan or open the portal directly.'}
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            {portalIntegration.configured && (
+                                <button
+                                    type="button"
+                                    onClick={syncPortal}
+                                    className="rounded-lg border border-[var(--oltag-border)] px-3.5 py-1.5 text-xs font-semibold hover:bg-slate-50"
+                                >
+                                    Sync Portal
+                                </button>
+                            )}
+                            <a
+                                href={portalIntegration.portal_url || 'https://app.oltagdigital.in'}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-lg bg-[var(--oltag-primary)] px-3.5 py-1.5 text-xs font-semibold text-white"
+                            >
+                                Open Portal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            )}
         </CustomerLayout>
     );
 }

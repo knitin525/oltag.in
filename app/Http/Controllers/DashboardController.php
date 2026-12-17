@@ -11,6 +11,7 @@ use App\Models\SupportTicket;
 use App\Models\TicketMessage;
 use App\Models\Tool;
 use App\Services\EntitlementService;
+use App\Services\Portal\AppOltagPortalService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,8 @@ class DashboardController extends Controller
 {
     public function __construct(
         private readonly EntitlementService $entitlements,
-        private readonly SubscriptionService $subscriptions
+        private readonly SubscriptionService $subscriptions,
+        private readonly AppOltagPortalService $portal
     ) {
     }
 
@@ -55,10 +57,16 @@ class DashboardController extends Controller
             ->limit(3)
             ->get();
 
+        $portalIntegration = $this->portal->checkAccessByEmail(
+            $user->email,
+            $request->boolean('refresh_portal')
+        );
+
         return Inertia::render('dashboard/index', [
             'activeSubscriptions' => $activeSubs,
             'toolEntitlements' => $toolEntitlements,
             'announcements' => $announcements,
+            'portalIntegration' => $portalIntegration,
             'stats' => [
                 'active_subscriptions' => $activeSubs->count(),
                 'active_tools' => $toolEntitlements->count(),
@@ -94,19 +102,81 @@ class DashboardController extends Controller
             return back()->with('error', $result['message']);
         }
 
-        return back()->with('success', $result['message']);
+        return back()
+            ->with('success', $result['message'])
+            ->with('launch_url', $result['launch_url'] ?? null);
+    }
+
+    public function syncPortalSubscription(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $this->portal->isConfigured()) {
+            return back()->with('error', 'Portal integration (app.oltagdigital.in) is not configured yet.');
+        }
+
+        $activeSub = Subscription::query()
+            ->with('plan.tools')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['active', 'cancelled'])
+            ->where('expires_at', '>', now())
+            ->orderByDesc('expires_at')
+            ->first();
+
+        $portalAccess = $this->portal->checkAccessByEmail($user->email, true);
+
+        if ($activeSub && ! $portalAccess['has_active_subscription']) {
+            $productId = $this->portal->defaultProductId();
+            if (! $productId && $activeSub->plan) {
+                foreach ($activeSub->plan->tools as $tool) {
+                    $candidate = (int) ($tool->provider_config['product_id'] ?? 0);
+                    if ($candidate > 0) {
+                        $productId = $candidate;
+                        break;
+                    }
+                }
+            }
+
+            if ($productId) {
+                $activation = $this->portal->activateSubscription(
+                    $user,
+                    $productId,
+                    $activeSub->starts_at,
+                    $activeSub->expires_at
+                );
+
+                if ($activation['ok']) {
+                    return back()->with('success', $activation['message']);
+                }
+
+                return back()->with('error', $activation['message']);
+            }
+        }
+
+        if ($portalAccess['has_active_subscription']) {
+            return back()->with('success', 'Active subscription synced from app.oltagdigital.in.');
+        }
+
+        return back()->with('error', $portalAccess['error'] ?: 'No active subscription found on app.oltagdigital.in.');
     }
 
     public function subscriptions(Request $request): Response
     {
+        $user = $request->user();
         $subs = Subscription::query()
             ->with('plan:id,name,slug,type,billing_duration_days,price_paise')
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $user->id)
             ->orderByDesc('created_at')
             ->paginate(10);
 
+        $portalIntegration = $this->portal->checkAccessByEmail(
+            $user->email,
+            $request->boolean('refresh_portal')
+        );
+
         return Inertia::render('dashboard/subscriptions', [
             'subscriptions' => $subs,
+            'portalIntegration' => $portalIntegration,
         ]);
     }
 
