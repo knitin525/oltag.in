@@ -32,5 +32,7 @@ return [
         'url' => env('APP_OLTAG_URL', 'https://app.oltagdigital.in'),
         'api_key' => env('APP_OLTAG_API_KEY'),
         'default_product_id' => env('APP_OLTAG_DEFAULT_PRODUCT_ID'),
+        'sso_secret' => env('APP_OLTAG_SSO_SECRET'),
+        'redirect_on_login' => env('APP_OLTAG_REDIRECT_ON_LOGIN', true),
     ],
 ];

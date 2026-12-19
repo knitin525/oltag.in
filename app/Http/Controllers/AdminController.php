@@ -488,6 +488,8 @@ class AdminController extends Controller
                 'razorpay_key_secret_configured' => ! empty(Setting::getValue('razorpay_key_secret')),
                 'razorpay_webhook_secret_configured' => ! empty(Setting::getValue('razorpay_webhook_secret')),
                 'app_oltag_api_key_configured' => ! empty(Setting::getValue('app_oltag_api_key')),
+                'app_oltag_sso_secret_configured' => ! empty(Setting::getValue('app_oltag_sso_secret'))
+                    || ! empty(config('services.app_oltagdigital.sso_secret')),
             ],
         ]);
     }
@@ -504,7 +506,9 @@ class AdminController extends Controller
             'razorpay_webhook_secret' => ['nullable', 'string', 'max:200'],
             'app_oltag_url' => ['nullable', 'url', 'max:200'],
             'app_oltag_api_key' => ['nullable', 'string', 'max:200'],
+            'app_oltag_sso_secret' => ['nullable', 'string', 'max:200'],
             'app_oltag_default_product_id' => ['nullable', 'integer', 'min:1'],
+            'app_oltag_redirect_on_login' => ['nullable', 'in:0,1'],
         ]);
 
         Setting::setValue('business_name', $data['business_name'], false, 'brand');
@@ -522,13 +526,23 @@ class AdminController extends Controller
             Setting::setValue('razorpay_webhook_secret', $data['razorpay_webhook_secret'], true, 'secrets');
         }
         if (! empty($data['app_oltag_url'])) {
-            Setting::setValue('app_oltag_url', rtrim($data['app_oltag_url'], '/'), false, 'portal');
+            $normalizedUrl = rtrim(trim($data['app_oltag_url']), '/');
+            if (str_ends_with(strtolower($normalizedUrl), '/member')) {
+                $normalizedUrl = substr($normalizedUrl, 0, -strlen('/member'));
+            }
+            Setting::setValue('app_oltag_url', rtrim($normalizedUrl, '/'), false, 'portal');
         }
         if (! empty($data['app_oltag_default_product_id'])) {
             Setting::setValue('app_oltag_default_product_id', (string) $data['app_oltag_default_product_id'], false, 'portal');
         }
+        if (isset($data['app_oltag_redirect_on_login'])) {
+            Setting::setValue('app_oltag_redirect_on_login', $data['app_oltag_redirect_on_login'], false, 'portal');
+        }
         if (! empty($data['app_oltag_api_key'])) {
             Setting::setValue('app_oltag_api_key', $data['app_oltag_api_key'], true, 'secrets');
+        }
+        if (! empty($data['app_oltag_sso_secret'])) {
+            Setting::setValue('app_oltag_sso_secret', $data['app_oltag_sso_secret'], true, 'secrets');
         }
 
         AuditLog::record($request->user()->id, 'admin.settings.updated');

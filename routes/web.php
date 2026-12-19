@@ -72,6 +72,7 @@ Route::middleware(['auth', 'two_factor'])->group(function () {
             ->name('dashboard.tools.launch');
         Route::get('/subscriptions', [DashboardController::class, 'subscriptions'])->name('dashboard.subscriptions');
         Route::post('/subscriptions/{subscription}/cancel', [DashboardController::class, 'cancelSubscription'])->name('dashboard.subscriptions.cancel');
+        Route::get('/portal/open', [DashboardController::class, 'openPortal'])->name('dashboard.portal.open');
         Route::post('/portal/sync', [DashboardController::class, 'syncPortalSubscription'])->name('dashboard.portal.sync');
         Route::get('/orders', [DashboardController::class, 'orders'])->name('dashboard.orders');
         Route::get('/orders/{order}', [DashboardController::class, 'orderShow'])->name('dashboard.orders.show');

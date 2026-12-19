@@ -12,6 +12,7 @@ export default function AdminSettings({
         razorpay_key_secret_configured: boolean;
         razorpay_webhook_secret_configured: boolean;
         app_oltag_api_key_configured?: boolean;
+        app_oltag_sso_secret_configured?: boolean;
     };
 }) {
     const { data, setData, post, processing } = useForm({
@@ -24,7 +25,9 @@ export default function AdminSettings({
         razorpay_webhook_secret: '',
         app_oltag_url: publicSettings.app_oltag_url || 'https://app.oltagdigital.in',
         app_oltag_default_product_id: publicSettings.app_oltag_default_product_id || '',
+        app_oltag_redirect_on_login: publicSettings.app_oltag_redirect_on_login ?? '1',
         app_oltag_api_key: '',
+        app_oltag_sso_secret: '',
     });
 
     const submit = (e: React.FormEvent) => {
@@ -128,7 +131,15 @@ export default function AdminSettings({
                 </div>
 
                 <div className="border-t border-[var(--oltag-border)] pt-4 space-y-3">
-                    <h3 className="text-sm font-bold">App Portal Integration (app.oltagdigital.in)</h3>
+                    <h3 className="text-sm font-bold">App Portal Integration (app.oltagdigital.in/member)</h3>
+                    <select
+                        value={data.app_oltag_redirect_on_login}
+                        onChange={(e) => setData('app_oltag_redirect_on_login', e.target.value)}
+                        className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
+                    >
+                        <option value="1">Redirect customer login directly to app.oltagdigital.in/member (Recommended)</option>
+                        <option value="0">Stay on local /dashboard after customer login</option>
+                    </select>
                     <input
                         type="url"
                         placeholder="https://app.oltagdigital.in"
@@ -153,6 +164,17 @@ export default function AdminSettings({
                         }
                         value={data.app_oltag_api_key}
                         onChange={(e) => setData('app_oltag_api_key', e.target.value)}
+                        className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
+                    />
+                    <input
+                        type="password"
+                        placeholder={
+                            secretStatus.app_oltag_sso_secret_configured
+                                ? 'Shared SSO Secret (Configured — leave blank to keep)'
+                                : 'Shared SSO Secret (must match app.oltagdigital.in application/configs/sso.php)'
+                        }
+                        value={data.app_oltag_sso_secret}
+                        onChange={(e) => setData('app_oltag_sso_secret', e.target.value)}
                         className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
                     />
                 </div>

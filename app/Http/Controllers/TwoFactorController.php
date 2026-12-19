@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Portal\AppOltagPortalService;
 use App\Services\TotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class TwoFactorController extends Controller
 {
-    public function __construct(private readonly TotpService $totp)
-    {
+    public function __construct(
+        private readonly TotpService $totp,
+        private readonly AppOltagPortalService $portal
+    ) {
     }
 
     public function challenge(): Response
@@ -19,7 +23,7 @@ class TwoFactorController extends Controller
         return Inertia::render('auth/two-factor-challenge');
     }
 
-    public function verifyChallenge(Request $request): RedirectResponse
+    public function verifyChallenge(Request $request): SymfonyResponse
     {
         $data = $request->validate([
             'code' => ['required', 'string'],
@@ -36,7 +40,20 @@ class TwoFactorController extends Controller
 
         $request->session()->put('two_factor_passed', true);
 
-        return redirect()->intended($user->isStaff() ? '/admin' : '/dashboard');
+        if ($user->isStaff()) {
+            return redirect()->intended('/admin');
+        }
+
+        $intended = $request->session()->pull('url.intended');
+        if ($intended && ! str_starts_with(parse_url($intended, PHP_URL_PATH) ?: '', '/dashboard')) {
+            return redirect()->to($intended);
+        }
+
+        if ($this->portal->redirectOnLogin()) {
+            return Inertia::location($this->portal->loginDestinationUrl($user));
+        }
+
+        return redirect()->to('/dashboard');
     }
 
     public function setup(Request $request): RedirectResponse

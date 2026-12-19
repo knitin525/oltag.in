@@ -62,6 +62,7 @@ class AmemberPortalAdapter implements ProviderAdapterInterface
     public function launch(User $user, Tool $tool, Entitlement $entitlement): array
     {
         $access = $this->portal->checkAccessByEmail($user->email);
+        $launchUrl = $this->portal->loginDestinationUrl($user);
 
         if (! $access['has_active_subscription']) {
             // Allow portal redirect if portal API had a transient network/HTTP error, since local entitlement is active
@@ -69,8 +70,8 @@ class AmemberPortalAdapter implements ProviderAdapterInterface
                 return [
                     'ok' => true,
                     'mode' => 'portal_redirect',
-                    'message' => "Opening app.oltagdigital.in for {$tool->name}.",
-                    'launch_url' => $this->portal->baseUrl(),
+                    'message' => "Opening app.oltagdigital.in member dashboard for {$tool->name}.",
+                    'launch_url' => $launchUrl,
                 ];
             }
 
@@ -85,7 +86,7 @@ class AmemberPortalAdapter implements ProviderAdapterInterface
             'ok' => true,
             'mode' => 'portal_redirect',
             'message' => "Active subscription verified on app.oltagdigital.in for {$tool->name}.",
-            'launch_url' => $this->portal->baseUrl(),
+            'launch_url' => $launchUrl,
         ];
     }
 }

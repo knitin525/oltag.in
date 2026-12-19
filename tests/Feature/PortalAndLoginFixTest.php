@@ -27,7 +27,7 @@ class PortalAndLoginFixTest extends TestCase
             'password_confirmation' => 'Oltag@2026!Secure',
         ]);
 
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect('https://app.oltagdigital.in/member');
 
         $user = User::where('email', 'nitin.register@example.com')->firstOrFail();
         $this->assertTrue($user->hasVerifiedEmail());
@@ -46,7 +46,7 @@ class PortalAndLoginFixTest extends TestCase
             'password' => 'Oltag@2026!Secure',
         ]);
 
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect('https://app.oltagdigital.in/member');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
 
         $this->get('/dashboard')->assertOk();
@@ -171,6 +171,44 @@ class PortalAndLoginFixTest extends TestCase
 
         $launch = $adapter->launch($user, $tool, $entitlement);
         $this->assertTrue($launch['ok']);
-        $this->assertEquals('https://app.oltagdigital.in', $launch['launch_url']);
+        $this->assertEquals('https://app.oltagdigital.in/member', $launch['launch_url']);
+    }
+
+    public function test_login_uses_signed_sso_url_when_secret_is_configured(): void
+    {
+        Setting::setValue('app_oltag_url', 'https://app.oltagdigital.in/member', false, 'portal');
+        Setting::setValue('app_oltag_sso_secret', 'super_shared_sso_secret_123456', true, 'secrets');
+
+        $user = User::factory()->create([
+            'name' => 'Nitin Kumar',
+            'email' => 'sso.user@example.com',
+            'password' => bcrypt('Oltag@2026!Secure'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'Oltag@2026!Secure',
+        ]);
+
+        $response->assertRedirect();
+        $location = (string) $response->headers->get('Location');
+        $this->assertStringStartsWith('https://app.oltagdigital.in/oltag-sso.php?', $location);
+        $this->assertStringContainsString('redirect=%2Fmember', $location);
+        $this->assertStringContainsString('sig=', $location);
+    }
+
+    public function test_suspended_user_cannot_login(): void
+    {
+        $user = User::factory()->create([
+            'status' => User::STATUS_SUSPENDED,
+            'password' => bcrypt('Oltag@2026!Secure'),
+        ]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'Oltag@2026!Secure',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
     }
 }

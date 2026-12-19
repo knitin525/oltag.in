@@ -22,7 +22,9 @@ interface SubItem {
 interface PortalIntegration {
     configured: boolean;
     connected: boolean;
+    sso_configured?: boolean;
     portal_url: string;
+    member_url?: string;
     has_active_subscription: boolean;
     portal_user_id: number | null;
     portal_login: string | null;
@@ -116,7 +118,9 @@ export default function DashboardSubscriptions({
                             <p className="mt-1 text-xs text-[var(--oltag-muted)]">
                                 {portalIntegration.has_active_subscription
                                     ? `${portalIntegration.subscriptions.length} active portal subscription(s)`
-                                    : 'Sync your active plan or open the portal directly.'}
+                                    : portalIntegration.error
+                                      ? portalIntegration.error
+                                      : 'Sync your active plan or open the member dashboard directly.'}
                             </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -130,12 +134,10 @@ export default function DashboardSubscriptions({
                                 </button>
                             )}
                             <a
-                                href={portalIntegration.portal_url || 'https://app.oltagdigital.in'}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href="/dashboard/portal/open"
                                 className="rounded-lg bg-[var(--oltag-primary)] px-3.5 py-1.5 text-xs font-semibold text-white"
                             >
-                                Open Portal
+                                Open Member Dashboard
                             </a>
                         </div>
                     </div>

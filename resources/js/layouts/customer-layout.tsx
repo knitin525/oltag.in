@@ -25,7 +25,7 @@ interface CustomerLayoutProps {
 export default function CustomerLayout({ title, children }: CustomerLayoutProps) {
     const { auth, flash } = usePage().props as {
         auth?: { user?: { name: string; email: string; role: string } };
-        flash?: { success?: string; error?: string; warning?: string };
+        flash?: { success?: string; error?: string; warning?: string; launch_url?: string };
     };
     const currentUrl = usePage().url;
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -114,6 +114,13 @@ export default function CustomerLayout({ title, children }: CustomerLayoutProps)
                             Admin Panel
                         </Link>
                     )}
+                    <a
+                        href="/dashboard/portal/open"
+                        className="flex items-center gap-2.5 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/20"
+                    >
+                        <ExternalLink className="h-4 w-4 text-[var(--oltag-logo-teal)]" />
+                        Member Tools Portal
+                    </a>
                     <Link
                         href="/tools"
                         className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white"
@@ -161,8 +168,19 @@ export default function CustomerLayout({ title, children }: CustomerLayoutProps)
 
                 <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
                     {flash?.success && (
-                        <div className="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                            {flash.success}
+                        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                            <span>{flash.success}</span>
+                            {flash.launch_url && (
+                                <a
+                                    href={flash.launch_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                                >
+                                    Open Portal
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                </a>
+                            )}
                         </div>
                     )}
                     {flash?.warning && (

@@ -8,7 +8,10 @@ import { formatIstDate } from '@/lib/format';
 interface PortalIntegration {
     configured: boolean;
     connected: boolean;
+    sso_configured?: boolean;
+    redirect_on_login?: boolean;
     portal_url: string;
+    member_url?: string;
     has_active_subscription: boolean;
     portal_user_id: number | null;
     portal_login: string | null;
@@ -154,9 +157,11 @@ export default function DashboardIndex({
                             <p className="mt-1 text-xs text-[var(--oltag-muted)]">
                                 {portalIntegration.has_active_subscription
                                     ? `Active portal subscription synced${portalIntegration.portal_login ? ` (${portalIntegration.portal_login})` : ''}.`
-                                    : portalIntegration.configured
-                                      ? 'No active subscription detected on app.oltagdigital.in yet.'
-                                      : 'Portal API key not configured yet — open the portal directly or ask admin to configure API sync.'}
+                                    : portalIntegration.error
+                                      ? portalIntegration.error
+                                      : portalIntegration.configured
+                                        ? 'No active subscription detected on app.oltagdigital.in yet.'
+                                        : 'Open your member dashboard on app.oltagdigital.in/member directly or ask admin to configure API/SSO sync.'}
                             </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -171,12 +176,10 @@ export default function DashboardIndex({
                                 </button>
                             )}
                             <a
-                                href={portalIntegration.portal_url || 'https://app.oltagdigital.in'}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href="/dashboard/portal/open"
                                 className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--oltag-primary)] px-4 py-2 text-xs font-semibold text-white"
                             >
-                                Open Portal
+                                Open Member Dashboard
                                 <ExternalLink className="h-3.5 w-3.5" />
                             </a>
                         </div>

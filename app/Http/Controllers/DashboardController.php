@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
@@ -105,6 +106,11 @@ class DashboardController extends Controller
         return back()
             ->with('success', $result['message'])
             ->with('launch_url', $result['launch_url'] ?? null);
+    }
+
+    public function openPortal(Request $request): SymfonyResponse
+    {
+        return Inertia::location($this->portal->loginDestinationUrl($request->user()));
     }
 
     public function syncPortalSubscription(Request $request): RedirectResponse
