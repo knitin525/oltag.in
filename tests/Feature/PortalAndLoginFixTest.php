@@ -211,4 +211,36 @@ class PortalAndLoginFixTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_customer_login_ignores_stale_admin_intended_url(): void
+    {
+        $user = User::factory()->create([
+            'role' => User::ROLE_CUSTOMER,
+            'password' => bcrypt('Oltag@2026!Secure'),
+        ]);
+
+        $response = $this->withSession(['url.intended' => url('/admin/settings')])
+            ->post('/login', [
+                'email' => $user->email,
+                'password' => 'Oltag@2026!Secure',
+            ]);
+
+        $response->assertRedirect('https://app.oltagdigital.in/member');
+    }
+
+    public function test_support_login_ignores_admin_only_intended_url(): void
+    {
+        $user = User::factory()->create([
+            'role' => User::ROLE_SUPPORT,
+            'password' => bcrypt('Oltag@2026!Secure'),
+        ]);
+
+        $response = $this->withSession(['url.intended' => url('/admin/settings')])
+            ->post('/login', [
+                'email' => $user->email,
+                'password' => 'Oltag@2026!Secure',
+            ]);
+
+        $response->assertRedirect(route('admin.index', absolute: false));
+    }
 }

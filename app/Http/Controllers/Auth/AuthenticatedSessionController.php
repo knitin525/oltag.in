@@ -51,17 +51,23 @@ class AuthenticatedSessionController extends Controller
             $user->markEmailAsVerified();
         }
 
+        $intendedRaw = $request->session()->pull('url.intended');
+
         if ($user && $user->isStaff()) {
-            return redirect()->intended(route('admin.index', absolute: false));
+            $safeIntended = $user->safeIntendedUrl($intendedRaw, $request->getHost());
+
+            return redirect()->to($safeIntended ?: route('admin.index', absolute: false));
         }
 
-        $intended = $request->session()->pull('url.intended');
-        if ($intended && ! $this->isDefaultDashboardUrl($intended)) {
-            return redirect()->to($intended);
-        }
+        if ($user) {
+            $safeIntended = $user->safeIntendedUrl($intendedRaw, $request->getHost(), true);
+            if ($safeIntended) {
+                return redirect()->to($safeIntended);
+            }
 
-        if ($user && $portal->redirectOnLogin()) {
-            return Inertia::location($portal->loginDestinationUrl($user));
+            if ($portal->redirectOnLogin()) {
+                return Inertia::location($portal->loginDestinationUrl($user));
+            }
         }
 
         return redirect()->to(route('dashboard', absolute: false));
@@ -78,12 +84,5 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
-    }
-
-    private function isDefaultDashboardUrl(string $url): bool
-    {
-        $path = '/' . ltrim((string) parse_url($url, PHP_URL_PATH), '/');
-
-        return $path === '/dashboard' || $path === '/dashboard/';
     }
 }

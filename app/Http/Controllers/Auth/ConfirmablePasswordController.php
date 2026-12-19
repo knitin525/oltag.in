@@ -36,6 +36,11 @@ class ConfirmablePasswordController extends Controller
 
         $request->session()->put('auth.password_confirmed_at', time());
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $intended = $request->user()->safeIntendedUrl(
+            $request->session()->pull('url.intended'),
+            $request->getHost()
+        );
+
+        return redirect()->to($intended ?: route('dashboard', absolute: false));
     }
 }

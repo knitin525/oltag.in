@@ -40,13 +40,17 @@ class TwoFactorController extends Controller
 
         $request->session()->put('two_factor_passed', true);
 
+        $intendedRaw = $request->session()->pull('url.intended');
+
         if ($user->isStaff()) {
-            return redirect()->intended('/admin');
+            $safeIntended = $user->safeIntendedUrl($intendedRaw, $request->getHost());
+
+            return redirect()->to($safeIntended ?: '/admin');
         }
 
-        $intended = $request->session()->pull('url.intended');
-        if ($intended && ! str_starts_with(parse_url($intended, PHP_URL_PATH) ?: '', '/dashboard')) {
-            return redirect()->to($intended);
+        $safeIntended = $user->safeIntendedUrl($intendedRaw, $request->getHost(), true);
+        if ($safeIntended) {
+            return redirect()->to($safeIntended);
         }
 
         if ($this->portal->redirectOnLogin()) {

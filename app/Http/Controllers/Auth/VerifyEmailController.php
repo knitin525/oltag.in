@@ -15,7 +15,12 @@ class VerifyEmailController extends Controller
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+            $target = $request->user()->safeIntendedUrl(
+                $request->session()->pull('url.intended'),
+                $request->getHost()
+            ) ?: route('dashboard', absolute: false);
+
+            return redirect()->to($target.(str_contains($target, '?') ? '&' : '?').'verified=1');
         }
 
         if ($request->user()->markEmailAsVerified()) {
@@ -25,6 +30,11 @@ class VerifyEmailController extends Controller
             event(new Verified($user));
         }
 
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        $target = $request->user()->safeIntendedUrl(
+            $request->session()->pull('url.intended'),
+            $request->getHost()
+        ) ?: route('dashboard', absolute: false);
+
+        return redirect()->to($target.(str_contains($target, '?') ? '&' : '?').'verified=1');
     }
 }
