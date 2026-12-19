@@ -118,6 +118,8 @@ Route::prefix('admin')
             Route::get('/assets', [AdminController::class, 'assets'])->name('assets');
             Route::post('/assets', [AdminController::class, 'storeAsset'])->name('assets.store');
             Route::post('/orders/{order}/refund', [AdminController::class, 'refundOrder'])->name('orders.refund');
+            Route::get('/razorpay', [AdminController::class, 'razorpay'])->name('razorpay');
+            Route::post('/razorpay/refresh', [AdminController::class, 'refreshRazorpay'])->name('razorpay.refresh');
             Route::get('/coupons', [AdminController::class, 'coupons'])->name('coupons');
             Route::post('/coupons', [AdminController::class, 'storeCoupon'])->name('coupons.store');
             Route::post('/coupons/{coupon}/toggle', [AdminController::class, 'toggleCoupon'])->name('coupons.toggle');

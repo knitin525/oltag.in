@@ -1,5 +1,6 @@
 import React from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { ExternalLink } from 'lucide-react';
 import AdminLayout from '@/layouts/admin-layout';
 
 export default function AdminSettings({
@@ -70,7 +71,23 @@ export default function AdminSettings({
                 </div>
 
                 <div className="border-t border-[var(--oltag-border)] pt-4 space-y-3">
-                    <h3 className="text-sm font-bold">Razorpay Gateway (Secrets Encrypted at Rest)</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold">Razorpay Gateway (Secrets Encrypted at Rest)</h3>
+                        <div className="flex items-center gap-3 text-xs font-semibold">
+                            <Link href="/admin/razorpay" className="text-[var(--oltag-primary)] hover:underline">
+                                View Console
+                            </Link>
+                            <a
+                                href="https://dashboard.razorpay.com/app/dashboard"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-sky-700 hover:underline"
+                            >
+                                Razorpay Dashboard
+                                <ExternalLink className="h-3 w-3" />
+                            </a>
+                        </div>
+                    </div>
                     <select
                         value={data.razorpay_enabled}
                         onChange={(e) => setData('razorpay_enabled', e.target.value)}

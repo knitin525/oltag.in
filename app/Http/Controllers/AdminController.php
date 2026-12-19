@@ -20,6 +20,7 @@ use App\Models\TicketMessage;
 use App\Models\Tool;
 use App\Models\User;
 use App\Services\EntitlementService;
+use App\Services\Payment\RazorpayGateway;
 use App\Services\Providers\ProviderRegistry;
 use App\Services\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +32,7 @@ use Inertia\Response;
 
 class AdminController extends Controller
 {
-    public function index(): Response
+    public function index(RazorpayGateway $razorpay): Response
     {
         $capturedRevenue = (int) Order::query()->where('status', 'paid')->sum('total_paise');
         $refundedTotal = (int) Order::query()->where('status', 'refunded')->sum('total_paise');
@@ -47,7 +48,44 @@ class AdminController extends Controller
                 'total_users' => User::query()->count(),
             ],
             'recentOrders' => Order::query()->with(['user:id,name,email', 'items'])->orderByDesc('created_at')->limit(8)->get(),
+            'razorpayStatus' => $razorpay->dashboardStatus(),
         ]);
+    }
+
+    public function razorpay(Request $request, RazorpayGateway $razorpay): Response
+    {
+        $fresh = $request->boolean('refresh');
+        $localSummary = [
+            'captured_revenue_paise' => (int) Order::query()->where('payment_gateway', 'razorpay')->where('status', 'paid')->sum('total_paise'),
+            'paid_orders' => Order::query()->where('payment_gateway', 'razorpay')->where('status', 'paid')->count(),
+            'pending_orders' => Order::query()->where('payment_gateway', 'razorpay')->where('status', 'pending')->count(),
+            'refunded_orders' => Order::query()->where('payment_gateway', 'razorpay')->where('status', 'refunded')->count(),
+        ];
+
+        return Inertia::render('admin/razorpay', [
+            'razorpayStatus' => $razorpay->dashboardStatus(),
+            'paymentsFeed' => $razorpay->fetchRecentPayments(15, $fresh),
+            'settlementsFeed' => $razorpay->fetchSettlementSummary($fresh),
+            'localSummary' => $localSummary,
+            'webhookUrl' => url('/webhooks/razorpay'),
+        ]);
+    }
+
+    public function refreshRazorpay(Request $request, RazorpayGateway $razorpay): RedirectResponse
+    {
+        $razorpay->clearDashboardCache();
+        $feed = $razorpay->fetchRecentPayments(15, true);
+        AuditLog::record($request->user()->id, 'admin.razorpay.refreshed');
+
+        if (! $razorpay->dashboardStatus()['keys_present']) {
+            return back()->with('warning', 'Configure Razorpay Key ID and Key Secret in Settings to sync live payments.');
+        }
+
+        if (! $feed['connected']) {
+            return back()->with('error', $feed['error'] ?: 'Unable to sync data from Razorpay API.');
+        }
+
+        return back()->with('success', 'Synced ' . count($feed['items']) . ' recent payment(s) from Razorpay.');
     }
 
     public function users(): Response

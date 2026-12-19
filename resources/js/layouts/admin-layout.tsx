@@ -18,6 +18,7 @@ import {
     ArrowLeft,
     Plug,
     FolderDown,
+    Landmark,
 } from 'lucide-react';
 import { OltagLogo } from '@/components/oltag-logo';
 
@@ -43,6 +44,7 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
         { label: 'Plans & Bundles', href: '/admin/plans', icon: Layers, show: isAdmin },
         { label: 'Digital Assets', href: '/admin/assets', icon: FolderDown, show: isAdmin },
         { label: 'Orders & Refunds', href: '/admin/orders', icon: ShoppingBag, show: true },
+        { label: 'Razorpay Dashboard', href: '/admin/razorpay', icon: Landmark, show: isAdmin },
         { label: 'Subscriptions', href: '/admin/subscriptions', icon: CreditCard, show: true },
         { label: 'Coupons', href: '/admin/coupons', icon: Tag, show: isAdmin },
         { label: 'Providers & Provisioning', href: '/admin/providers', icon: Plug, show: true },
