@@ -66,14 +66,24 @@ export default function DashboardOrderShow({ order }: { order: OrderDetail }) {
                     </div>
                 </div>
 
-                {order.status === 'pending' && (
-                    <Link
-                        href={`/checkout/orders/${order.id}/payment`}
-                        className="inline-block rounded-xl bg-[var(--oltag-primary)] px-4 py-2 text-xs font-semibold text-white"
-                    >
-                        Complete Pending Payment
-                    </Link>
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                    {order.status === 'paid' && (
+                        <a
+                            href="/dashboard/portal/open"
+                            className="inline-block rounded-xl bg-[var(--oltag-primary)] px-4 py-2 text-xs font-semibold text-white"
+                        >
+                            Open Member Dashboard &rarr;
+                        </a>
+                    )}
+                    {order.status === 'pending' && (
+                        <Link
+                            href={`/checkout/orders/${order.id}/payment`}
+                            className="inline-block rounded-xl bg-[var(--oltag-primary)] px-4 py-2 text-xs font-semibold text-white"
+                        >
+                            Complete Pending Payment
+                        </Link>
+                    )}
+                </div>
             </div>
         </CustomerLayout>
     );

@@ -31,9 +31,18 @@ class DashboardController extends Controller
     ) {
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse
     {
         $user = $request->user();
+
+        if (
+            $user
+            && ! $user->isStaff()
+            && $this->portal->redirectOnLogin()
+            && ! $request->boolean('local')
+        ) {
+            return Inertia::location($this->portal->loginDestinationUrl($user));
+        }
 
         $activeSubs = Subscription::query()
             ->with('plan:id,name,slug,type,billing_duration_days')

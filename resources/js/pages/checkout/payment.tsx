@@ -176,17 +176,17 @@ export default function CheckoutPayment({
                                 Payment verified. Your subscriptions and entitlements are active.
                             </div>
                             <div className="flex flex-wrap gap-3">
-                                <Link
-                                    href="/dashboard/tools"
+                                <a
+                                    href="/dashboard/portal/open"
                                     className="flex-1 rounded-xl bg-[var(--oltag-primary)] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[var(--oltag-primary-hover)]"
                                 >
-                                    Go to My Tools
-                                </Link>
+                                    Open Member Dashboard
+                                </a>
                                 <Link
-                                    href="/login"
+                                    href={`/dashboard/orders/${order.id}`}
                                     className="rounded-xl border border-[var(--oltag-border)] bg-white px-5 py-3 text-center text-sm font-semibold text-[var(--oltag-text)] hover:bg-slate-50"
                                 >
-                                    Login Page
+                                    View Order &amp; Invoice
                                 </Link>
                             </div>
                         </div>

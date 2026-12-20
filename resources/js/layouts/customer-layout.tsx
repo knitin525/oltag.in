@@ -31,14 +31,14 @@ export default function CustomerLayout({ title, children }: CustomerLayoutProps)
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const navItems = [
-        { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
-        { label: 'My Tools', href: '/dashboard/tools', icon: Wrench },
-        { label: 'Subscriptions', href: '/dashboard/subscriptions', icon: CreditCard },
-        { label: 'Orders & Invoices', href: '/dashboard/orders', icon: Receipt },
-        { label: 'Digital Assets', href: '/dashboard/assets', icon: FolderDown },
-        { label: 'Support Tickets', href: '/dashboard/tickets', icon: LifeBuoy },
-        { label: 'Notifications', href: '/dashboard/notifications', icon: Bell },
-        { label: 'Profile & Security', href: '/settings/profile', icon: User },
+        { label: 'Overview', href: '/dashboard?local=1', match: '/dashboard', icon: LayoutDashboard },
+        { label: 'My Tools', href: '/dashboard/tools', match: '/dashboard/tools', icon: Wrench },
+        { label: 'Subscriptions', href: '/dashboard/subscriptions', match: '/dashboard/subscriptions', icon: CreditCard },
+        { label: 'Orders & Invoices', href: '/dashboard/orders', match: '/dashboard/orders', icon: Receipt },
+        { label: 'Digital Assets', href: '/dashboard/assets', match: '/dashboard/assets', icon: FolderDown },
+        { label: 'Support Tickets', href: '/dashboard/tickets', match: '/dashboard/tickets', icon: LifeBuoy },
+        { label: 'Notifications', href: '/dashboard/notifications', match: '/dashboard/notifications', icon: Bell },
+        { label: 'Profile & Security', href: '/settings/profile', match: '/settings/profile', icon: User },
     ];
 
     const isStaff = auth?.user && ['admin', 'support'].includes(auth.user.role);
@@ -80,11 +80,20 @@ export default function CustomerLayout({ title, children }: CustomerLayoutProps)
                 </div>
 
                 <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto" aria-label="Customer Navigation">
+                    <a
+                        href="/dashboard/portal/open"
+                        className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[var(--oltag-primary)] px-3 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--oltag-primary-hover)] transition-colors"
+                    >
+                        <span className="flex items-center gap-2.5">
+                            <ExternalLink className="h-4 w-4 shrink-0" />
+                            Member Dashboard
+                        </span>
+                    </a>
                     {navItems.map((item) => {
                         const active =
-                            item.href === '/dashboard'
-                                ? currentUrl === '/dashboard'
-                                : currentUrl.startsWith(item.href);
+                            item.match === '/dashboard'
+                                ? currentUrl === '/dashboard' || currentUrl.startsWith('/dashboard?local=1')
+                                : currentUrl.startsWith(item.match);
                         const Icon = item.icon;
                         return (
                             <Link
@@ -114,13 +123,6 @@ export default function CustomerLayout({ title, children }: CustomerLayoutProps)
                             Admin Panel
                         </Link>
                     )}
-                    <a
-                        href="/dashboard/portal/open"
-                        className="flex items-center gap-2.5 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/20"
-                    >
-                        <ExternalLink className="h-4 w-4 text-[var(--oltag-logo-teal)]" />
-                        Member Tools Portal
-                    </a>
                     <Link
                         href="/tools"
                         className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white"

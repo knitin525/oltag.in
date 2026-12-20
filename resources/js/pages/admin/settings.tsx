@@ -137,7 +137,7 @@ export default function AdminSettings({
                         onChange={(e) => setData('app_oltag_redirect_on_login', e.target.value)}
                         className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
                     >
-                        <option value="1">Redirect customer login directly to app.oltagdigital.in/member (Recommended)</option>
+                        <option value="1">Use app.oltagdigital.in/member as main customer dashboard (redirect /login &amp; /dashboard)</option>
                         <option value="0">Stay on local /dashboard after customer login</option>
                     </select>
                     <input
@@ -177,6 +177,11 @@ export default function AdminSettings({
                         onChange={(e) => setData('app_oltag_sso_secret', e.target.value)}
                         className="w-full rounded-lg border border-[var(--oltag-border)] px-3 py-2 text-sm"
                     />
+                    <p className="text-xs text-[var(--oltag-muted)]">
+                        Requires <code className="rounded bg-slate-100 px-1 py-0.5">oltag-sso.php</code> and{' '}
+                        <code className="rounded bg-slate-100 px-1 py-0.5">application/configs/sso.php</code> deployed on{' '}
+                        <code className="rounded bg-slate-100 px-1 py-0.5">app.oltagdigital.in</code>.
+                    </p>
                 </div>
 
                 <button

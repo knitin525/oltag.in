@@ -109,13 +109,23 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                                         Admin
                                     </Link>
                                 )}
-                                <Link
-                                    href="/dashboard"
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--oltag-primary)] px-5 py-2.5 text-base font-medium text-white shadow-sm hover:bg-[var(--oltag-primary-hover)] transition-colors"
-                                >
-                                    Dashboard
-                                    <ChevronRight className="h-4 w-4" />
-                                </Link>
+                                {isStaff ? (
+                                    <Link
+                                        href="/dashboard"
+                                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--oltag-primary)] px-5 py-2.5 text-base font-medium text-white shadow-sm hover:bg-[var(--oltag-primary-hover)] transition-colors"
+                                    >
+                                        Dashboard
+                                        <ChevronRight className="h-4 w-4" />
+                                    </Link>
+                                ) : (
+                                    <a
+                                        href="/dashboard"
+                                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--oltag-primary)] px-5 py-2.5 text-base font-medium text-white shadow-sm hover:bg-[var(--oltag-primary-hover)] transition-colors"
+                                    >
+                                        Dashboard
+                                        <ChevronRight className="h-4 w-4" />
+                                    </a>
+                                )}
                             </>
                         ) : (
                             <>
@@ -163,12 +173,21 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                         <div className="pt-3 border-t border-[var(--oltag-border)] flex flex-col gap-2">
                             {auth?.user ? (
                                 <>
-                                    <Link
-                                        href="/dashboard"
-                                        className="block rounded-lg bg-[var(--oltag-primary)] px-4 py-2.5 text-center text-sm font-semibold text-white"
-                                    >
-                                        Dashboard
-                                    </Link>
+                                    {isStaff ? (
+                                        <Link
+                                            href="/dashboard"
+                                            className="block rounded-lg bg-[var(--oltag-primary)] px-4 py-2.5 text-center text-sm font-semibold text-white"
+                                        >
+                                            Dashboard
+                                        </Link>
+                                    ) : (
+                                        <a
+                                            href="/dashboard"
+                                            className="block rounded-lg bg-[var(--oltag-primary)] px-4 py-2.5 text-center text-sm font-semibold text-white"
+                                        >
+                                            Dashboard
+                                        </a>
+                                    )}
                                     {isStaff && (
                                         <Link
                                             href="/admin"

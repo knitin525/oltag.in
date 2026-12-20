@@ -32,7 +32,8 @@ class PortalAndLoginFixTest extends TestCase
         $user = User::where('email', 'nitin.register@example.com')->firstOrFail();
         $this->assertTrue($user->hasVerifiedEmail());
 
-        $this->get('/dashboard')->assertOk();
+        $this->get('/dashboard')->assertRedirect('https://app.oltagdigital.in/member');
+        $this->get('/dashboard?local=1')->assertOk();
     }
 
     public function test_unverified_user_logging_in_is_not_blocked_by_verify_email(): void
@@ -49,7 +50,8 @@ class PortalAndLoginFixTest extends TestCase
         $response->assertRedirect('https://app.oltagdigital.in/member');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
 
-        $this->get('/dashboard')->assertOk();
+        $this->get('/dashboard')->assertRedirect('https://app.oltagdigital.in/member');
+        $this->get('/dashboard?local=1')->assertOk();
     }
 
     public function test_dashboard_displays_active_subscription_from_app_oltagdigital_portal(): void
@@ -73,7 +75,7 @@ class PortalAndLoginFixTest extends TestCase
         $user = User::factory()->create(['email' => 'portaluser@example.com']);
 
         $this->actingAs($user)
-            ->get('/dashboard')
+            ->get('/dashboard?local=1')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard/index')
@@ -242,5 +244,44 @@ class PortalAndLoginFixTest extends TestCase
             ]);
 
         $response->assertRedirect(route('admin.index', absolute: false));
+    }
+
+    public function test_customer_visiting_dashboard_redirects_to_signed_sso_when_configured(): void
+    {
+        Setting::setValue('app_oltag_url', 'https://app.oltagdigital.in', false, 'portal');
+        Setting::setValue('app_oltag_sso_secret', 'super_shared_sso_secret_123456', true, 'secrets');
+
+        $user = User::factory()->create([
+            'role' => User::ROLE_CUSTOMER,
+            'email' => 'dash.sso@example.com',
+        ]);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+        $response->assertRedirect();
+        $location = (string) $response->headers->get('Location');
+        $this->assertStringStartsWith('https://app.oltagdigital.in/oltag-sso.php?', $location);
+        $this->assertStringContainsString('redirect=%2Fmember', $location);
+        $this->assertStringContainsString('sig=', $location);
+    }
+
+    public function test_staff_visiting_dashboard_stays_on_local_overview(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('dashboard/index'));
+    }
+
+    public function test_customer_visiting_dashboard_stays_local_when_redirect_setting_disabled(): void
+    {
+        Setting::setValue('app_oltag_redirect_on_login', '0', false, 'portal');
+        $customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
+
+        $this->actingAs($customer)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('dashboard/index'));
     }
 }
